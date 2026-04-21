@@ -1,0 +1,103 @@
+
+@import "tailwindcss";
+
+@theme {
+  --font-syne: "Syne", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --font-sans: "DM Sans", sans-serif;
+
+  --color-bg: #0a0c10;
+  --color-s1: #0d1117;
+  --color-s2: #161b22;
+  --color-s3: #1c2128;
+  --color-b1: #30363d;
+  --color-green-primary: #10b981;
+  --color-gd: #064e3b;
+  --color-gs: #064e3b20;
+  --color-amber-primary: #f59e0b;
+  --color-red-primary: #ef4444;
+  --color-blue-primary: #3b82f6;
+  --color-purple-primary: #8b5cf6;
+  --color-t1: #f8fafc;
+  --color-t2: #cbd5e1;
+  --color-t3: #64748b;
+}
+
+@layer base {
+  body {
+    @apply bg-bg text-t2 font-sans min-h-screen overflow-x-hidden;
+    margin: 0;
+  }
+
+  body::after {
+    content: '';
+    @apply fixed inset-0 pointer-events-none z-0;
+    background: radial-gradient(circle at 80% 20%, rgba(16, 185, 129, 0.05), transparent 40%),
+                radial-gradient(circle at 20% 80%, rgba(139, 92, 246, 0.05), transparent 40%);
+  }
+}
+
+@layer components {
+  /* Simplified CSS for Tailwind 4 compatibility */
+  .glass {
+    background-color: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  
+  .glass-hover:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+    transition: all 0.3s;
+  }
+
+  .stat-card {
+    background-color: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1.5rem;
+    padding: 1.5rem;
+    transition: all 0.3s;
+  }
+
+  .btn-primary {
+    @apply bg-green-primary text-black font-bold py-3 px-6 rounded-2xl transition-all shadow-lg;
+    box-shadow: 0 4px 14px 0 rgba(16, 185, 129, 0.2);
+  }
+  
+  .btn-primary:hover {
+    transform: scale(1.05);
+  }
+  
+  .btn-primary:active {
+    transform: scale(0.95);
+  }
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* Custom Scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #30363d;
+  border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #10b981;
+}
+
+::selection {
+  background: rgba(16, 185, 129, 0.3);
+  color: white;
+}

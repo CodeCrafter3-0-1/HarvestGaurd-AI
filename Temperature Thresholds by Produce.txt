@@ -1,0 +1,120 @@
+Temperature Thresholds by Produce
+These are the safe storage ranges — when temperature goes above the upper bound, trigger your AI.
+​
+
+Produce	Safe Temp Range (°C)	Spoilage Trigger (>°C)	Humidity (%)
+Apple	0–4	>4	90–95
+Banana	13–14	>20 or <12	90–95
+Tomato (ripe)	13–18	>20 or <7	90–95
+Tomato (green)	13–21	>22	90–95
+Mango	13–15	>18	85–90
+Strawberry	0–1	>4	90–95
+Grapes	-1 to 0	>5	85
+Peach/Apricot	0–1	>4	90–95
+Potato	4–10	>15	90–95
+Onion	0–5	>10	65–70
+Cucumber	10–13	>15	95
+Eggplant	8–12	>14	90–95
+Mushroom	0–2	>5	95
+Spinach/Leafy Greens	0–2	>5	95–100
+Pepper (sweet)	7–13	>15	90–95
+Carrot	0–1	>4	98–100
+⚠️ Chilling Injury Zone: Tropical fruits (banana, mango, cucumber, eggplant) also spoil when temperatures go below their lower threshold.
+​
+
+Gas Sensor Thresholds
+Use an MQ-135 (NH₃, CO₂, benzene), MQ-3 (alcohol/ethanol), or dedicated ethylene sensor.
+
+Gas	Safe Level	Spoilage Alert Threshold	Notes
+Ethylene (C₂H₄)	< 1 ppm	> 4.5 ppm	Papaya spoils at ~6.4 ppm, Mango at ~6.8 ppm, Banana at ~6.5 ppm 
+​
+CO₂	Ambient (~400 ppm)	> 1000–2000 ppm inside storage	High CO₂ = rapid respiration = near-spoilage
+Ammonia (NH₃)	< 5 ppm	> 25 ppm	Indicates protein decay / bacterial activity
+Volatile Organic Compounds (VOC)	Baseline	30–40% above baseline	Rotten odor compounds
+System Architecture
+Here is the complete flow for your ESP32-based project:
+
+text
+[DHT22 / DS18B20]  → Temperature Reading
+[MQ-135 / MQ-3]   → Gas Reading
+        ↓
+[ESP32 Microcontroller]
+        ↓
+  Threshold Check (per-produce config)
+        ↓ (if threshold exceeded)
+  HTTP POST → AI Backend API
+        ↓
+  AI Analysis: spoilage %, remaining shelf life, recommendations
+        ↓
+  Alert: Dashboard / SMS / Telegram Bot / App
+AI Trigger Logic (Pseudocode)
+Here is how your threshold-based AI trigger should work in embedded C/Python on ESP32:
+​
+
+cpp
+// Per-produce threshold config
+struct ProduceConfig {
+  String name;
+  float maxTempC;
+  float minTempC;
+  float maxEthylenePPM;
+  float maxCO2PPM;
+};
+
+ProduceConfig config = {"Mango", 18.0, 12.0, 5.0, 1500.0};
+
+void checkAndTriggerAI(float temp, float ethylene, float co2) {
+  bool tempAlert = (temp > config.maxTempC || temp < config.minTempC);
+  bool gasAlert  = (ethylene > config.maxEthylenePPM || co2 > config.maxCO2PPM);
+
+  if (tempAlert || gasAlert) {
+    // Build JSON payload
+    String payload = buildPayload(temp, ethylene, co2, config.name);
+    // POST to AI backend
+    httpClient.POST("/api/analyze-spoilage", payload);
+  }
+}
+What to Send to Your AI Backend
+When sensors trigger, send this JSON to your AI model (GPT/Gemini API or your own model):
+
+json
+{
+  "produce": "Mango",
+  "temperature_c": 22.5,
+  "ethylene_ppm": 5.8,
+  "co2_ppm": 1800,
+  "humidity_percent": 78,
+  "timestamp": "2026-04-02T15:11:00+05:30",
+  "alert_reason": ["temperature_exceeded", "ethylene_exceeded"]
+}
+AI Prompt Template:
+
+"Given the following sensor readings for [produce], estimate spoilage percentage, remaining shelf life in hours, and recommend action: sort immediately / refrigerate / increase ventilation / discard."
+
+Sensor Hardware Recommendations
+Sensor	Measures	Best For
+DHT22	Temperature + Humidity	General storage
+DS18B20	Precise temperature	Cold chain
+MQ-135	CO₂, NH₃, VOC	Vegetable gas detection
+MQ-3	Ethanol/alcohol vapors	Fermentation / over-ripe fruit
+TGS2611	Methane + ethylene (partial)	Fruit ethylene detection
+CCS811	eCO₂ + TVOC	Smart indoor spoilage 
+​
+The MQ-135 + DHT22 + ESP32 combo is the most practical and cost-effective for your project, since you're already working with ESP32.
+​
+
+Respiration Rate Classes (Spoilage Speed)
+Higher respiration = faster spoilage = tighter thresholds needed:
+​
+
+Extremely high (alert within hours): Asparagus, Broccoli, Sweet Corn, Mushroom, Spinach, Peas
+
+Very high: Artichoke, Snap Bean, Green Onion, Brussels Sprouts
+
+High: Strawberry, Raspberry, Cauliflower
+
+Moderate: Apricot, Cherry, Peach, Tomato, Carrot, Lettuce
+
+Low: Apple, Grape, Onion, Potato, Sweet Potato
+
+This classification should directly influence your polling interval — check extremely high-respiration produce every 5–10 minutes, low-respiration every 30–60 minutes.

@@ -1,0 +1,33 @@
+# ============================================================
+#  HARVESTGUARD AI — Backend Environment Variables
+#  Copy this to .env and fill in your values
+#  NEVER commit .env to git!
+# ============================================================
+
+# Server
+PORT=3001
+
+# PostgreSQL Database
+# Install: https://postgresql.org/download
+# Create DB: createdb harvestguard
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=harvestguard
+DB_USER=harvestuser
+DB_PASS=yourpassword
+
+# Grok AI API Key
+# Get from: https://console.x.ai
+# Free tier available for testing
+GROK_API_KEY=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
+
+# Device security — put same value in ESP32 firmware
+# Generate: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+DEVICE_SECRET=2bb11876bd99e9c2914e5f9e163c85485167a72612f92db35da9e2aef109bece
+
+# Alert thresholds (optional — these are defaults)
+TEMP_CRITICAL=12
+TEMP_WARNING=8
+HUMIDITY_LOW=50
+FRESHNESS_ALERT=60
+CONSECUTIVE_BAD=3
